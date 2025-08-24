@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Consultor de Perfumes</title>
+  <style>
+    :root{--bg:#0f1115;--card:#171a21;--muted:#9aa4b2;--text:#e8ecf1;--accent:#8fe3cf;--accent2:#d2a8ff;--ring:#2a2f3a}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial}
+    .container{max-width:900px;margin:40px auto;padding:24px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0));border:1px solid var(--ring);border-radius:16px;padding:20px}
+    h1{font-size:28px;margin:0 0 6px} .muted{color:var(--muted)}
+    .grid{display:grid;gap:16px}
+    @media(min-width:800px){.grid{grid-template-columns:1fr 1fr}}
+    fieldset{border:1px solid var(--ring);border-radius:12px;padding:14px}
+    legend{padding:0 8px;color:var(--muted)}
+    label{display:flex;align-items:center;gap:10px;margin:8px 0}
+    input[type="radio"],input[type="checkbox"]{width:18px;height:18px}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    .btn{cursor:pointer;border:1px solid var(--ring);background:var(--card);color:var(--text);padding:12px 16px;border-radius:12px;font-weight:600}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#0b0f14;border:0}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .results{margin-top:18px;display:grid;gap:12px}
+    .product{display:flex;gap:14px;align-items:center;border:1px solid var(--ring);border-radius:12px;padding:12px;background:rgba(255,255,255,0.02)}
+    .product img{width:68px;height:68px;border-radius:10px;object-fit:cover;border:1px solid var(--ring)}
+    .badge{font-size:12px;border:1px solid var(--ring);padding:4px 8px;border-radius:999px;color:var(--muted)}
+    .score{font-size:12px;color:var(--muted)}
+    .hr{height:1px;background:var(--ring);margin:12px 0}
+    .small{font-size:13px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Consultor de Perfumes</h1>
+      <p class="muted">Um mini questionário que encontra perfumes <b>árabes</b> perfeitos para o seu gosto.</p>
+      <div class="hr"></div>
+
+      <!-- QUIZ -->
+      <form id="quiz" class="grid">
+        <!-- Preferência de família olfativa -->
+        <fieldset>
+          <legend>1) Quais famílias você curte?</legend>
+          <label><input type="checkbox" name="familia" value="citrico"> Cítrico / Fresco</label>
+          <label><input type="checkbox" name="familia" value="floral"> Floral</label>
+          <label><input type="checkbox" name="familia" value="amadeirado"> Amadeirado</label>
+          <label><input type="checkbox" name="familia" value="oriental"> Oriental / Especiado</label>
+          <label><input type="checkbox" name="familia" value="oud"> Oud / Resinoso</label>
+          <label><input type="checkbox" name="familia" value="adocicado"> Adocicado / Gourmand</label>
+        </fieldset>
+
+        <!-- Ocasião -->
+        <fieldset>
+          <legend>2) Para usar quando?</legend>
+          <label><input type="checkbox" name="ocasiao" value="trabalho"> Dia a dia / Trabalho</label>
+          <label><input type="checkbox" name="ocasiao" value="noite"> Noite / Festas</label>
+          <label><input type="checkbox" name="ocasiao" value="casual"> Casual / Fim de semana</label>
+          <label><input type="checkbox" name="ocasiao" value="romantico"> Encontro / Romântico</label>
+          <label><input type="checkbox" name="ocasiao" value="verao"> Verão / Calor</label>
+          <label><input type="checkbox" name="ocasiao" value="inverno"> Inverno / Frio</label>
+        </fieldset>
+
+        <!-- Projeção e fixação -->
+        <fieldset>
+          <legend>3) Potência</legend>
+          <label><input type="radio" name="potencia" value="suave" required> Suave (discreto)</label>
+          <label><input type="radio" name="potencia" value="moderada"> Moderada</label>
+          <label><input type="radio" name="potencia" value="forte"> Forte (marca presença)</label>
+        </fieldset>
+
+        <!-- Perfil -->
+        <fieldset>
+          <legend>4) Perfil</legend>
+          <label><input type="radio" name="perfil" value="masculino" required> Masculino</label>
+          <label><input type="radio" name="perfil" value="feminino"> Feminino</label>
+          <label><input type="radio" name="perfil" value="unissex"> Unissex</label>
+        </fieldset>
+
+        <!-- Preço -->
+        <fieldset>
+          <legend>5) Faixa de preço</legend>
+          <label><input type="radio" name="preco" value="economico" required> Econômico</label>
+          <label><input type="radio" name="preco" value="medio"> Médio</label>
+          <label><input type="radio" name="preco" value="premium"> Premium</label>
+        </fieldset>
+      </form>
+
+      <div class="row" style="margin-top:6px">
+        <button id="btnRecomendar" class="btn primary">Ver recomendações</button>
+        <button id="btnReset" class="btn" type="button">Limpar</button>
+        <span class="small">Dica: você pode embutir este widget em qualquer página. Veja como abaixo.</span>
+      </div>
+
+      <!-- RESULTADOS -->
+      <div id="resultados" class="results"></div>
+
+      <div class="hr"></div>
+      <details>
+        <summary class="small">Como integrar ao seu catálogo</summary>
+        <p class="small">Edite a lista <code>CATALOGO</code> no script para usar seus próprios perfumes. Cada item tem <em>tags</em> de família, ocasião, potência, perfil e faixa de preço. O algoritmo soma pontos por compatibilidade e exibe o Top 3. Você pode exportar de um CSV para JSON facilmente.</p>
+      </details>
+    </div>
+  </div>
+
+  <script>
+    // =============================
+    // 1) Catálogo (exemplo)
+    // Substitua pelos seus produtos reais.
+    // Para cada perfume, preencha tags coerentes.
+    // =============================
+    const CATALOGO = [
+      {
+        id: "amwaj-01",
+        nome: "Amwaj Citrus Breeze",
+        url: "#",
+        preco: "R$ 159",
+        imagem: "https://images.unsplash.com/photo-1594035910387-fea47794261f?q=80&w=600&auto=format&fit=crop",
+        tags: {
+          familia: ["citrico", "floral"],
+          ocasiao: ["trabalho", "verao", "casual"],
+          potencia: "moderada",
+          perfil: "unissex",
+          preco: "medio"
+        }
+      },
+      {
+        id: "oud-royal",
+        nome: "Oud Royal Night",
+        url: "#",
+        preco: "R$ 229",
+        imagem: "https://images.unsplash.com/photo-1541643600914-78b084683601?q=80&w=600&auto=format&fit=crop",
+        tags: {
+          familia: ["oud", "oriental", "amadeirado"],
+          ocasiao: ["noite", "inverno", "romantico"],
+          potencia: "forte",
+          perfil: "masculino",
+          preco: "premium"
+        }
+      },
+      {
+        id: "roses-nectar",
+        nome: "Roses Nectar",
+        url: "#",
+        preco: "R$ 139",
+        imagem: "https://images.unsplash.com/photo-1614729939124-032f06c1b314?q=80&w=600&auto=format&fit=crop",
+        tags: {
+          familia: ["floral", "adocicado"],
+          ocasiao: ["romantico", "noite"],
+          potencia: "moderada",
+          perfil: "feminino",
+          preco: "medio"
+        }
+      },
+      {
+        id: "spice-market",
+        nome: "Spice Market",
+        url: "#",
+        preco: "R$ 119",
+        imagem: "https://images.unsplash.com/photo-1585386959984-a41552231611?q=80&w=600&auto=format&fit=crop",
+        tags: {
+          familia: ["oriental", "amadeirado"],
+          ocasiao: ["trabalho", "inverno"],
+          potencia: "suave",
+          perfil: "unissex",
+          preco: "economico"
+        }
+      },
+      {
+        id: "sweet-souk",
+        nome: "Sweet Souk",
+        url: "#",
+        preco: "R$ 149",
+        imagem: "https://images.unsplash.com/photo-1520975922284-9e0ce8273f9a?q=80&w=600&auto=format&fit=crop",
+        tags: {
+          familia: ["adocicado", "citrico"],
+          ocasiao: ["casual", "verao"],
+          potencia: "moderada",
+          perfil: "unissex",
+          preco: "medio"
+        }
+      }
+    ];
+
+    // =============================
+    // 2) Regras de pontuação (ajuste à vontade)
+    // =============================
+    const PESOS = {
+      familia: 3,     // importância da família olfativa
+      ocasiao: 2,     // importância da ocasião
+      potencia: 2,    // potência
+      perfil: 2,      // perfil
+      preco: 1        // faixa de preço
+    };
+
+    function lerSelecionados(name){
+      return [...document.querySelectorAll(`[name="${name}"]:checked`)].map(i=>i.value);
+    }
+
+    function lerRadio(name){
+      const el = document.querySelector(`[name="${name}"]:checked`);
+      return el? el.value : null;
+    }
+
+    function pontuar(perfume, respostas){
+      let score = 0;
+      // famílias (checkbox): soma por cada match
+      respostas.familia.forEach(f => { if(perfume.tags.familia.includes(f)) score += PESOS.familia; });
+      // ocasião (checkbox)
+      respostas.ocasiao.forEach(o => { if(perfume.tags.ocasiao.includes(o)) score += PESOS.ocasiao; });
+      // radio: potência, perfil, preço (match exato)
+      if(respostas.potencia === perfume.tags.potencia) score += PESOS.potencia;
+      if(respostas.perfil === perfume.tags.perfil)     score += PESOS.perfil;
+      if(respostas.preco === perfume.tags.preco)       score += PESOS.preco;
+      return score;
+    }
+
+    function recomendar(){
+      const respostas = {
+        familia: lerSelecionados('familia'),
+        ocasiao: lerSelecionados('ocasiao'),
+        potencia: lerRadio('potencia'),
+        perfil: lerRadio('perfil'),
+        preco: lerRadio('preco')
+      };
+      // validação simples
+      if(!respostas.potencia || !respostas.perfil || !respostas.preco){
+        alert('Responda às perguntas obrigatórias (Potência, Perfil e Preço).');
+        return;
+      }
+      const scored = CATALOGO.map(p => ({...p, _score: pontuar(p, respostas)}))
+                              .sort((a,b)=>b._score - a._score)
+                              .slice(0,3);
+      renderResultados(scored);
+      // analytics simples (opcional):
+      try{ localStorage.setItem('ultimo_quiz_perfume', JSON.stringify({ts: Date.now(), respostas})); }catch(e){}
+    }
+
+    function renderResultados(lista){
+      const wrap = document.getElementById('resultados');
+      wrap.innerHTML = '';
+      if(!lista.length){
+        wrap.innerHTML = `<p class="small">Nenhum resultado. Tente marcar mais opções ou reduzir preferências.</p>`;
+        return;
+      }
+      lista.forEach(p=>{
+        const fam = p.tags.familia.map(f=>`<span class="badge">${slugToLabel(f)}</span>`).join(' ');
+        const oc  = p.tags.ocasiao.map(o=>`<span class="badge">${slugToLabel(o)}</span>`).join(' ');
+        wrap.insertAdjacentHTML('beforeend', `
+          <a class="product" href="${p.url}" target="_blank" rel="noopener">
+            <img src="${p.imagem}" alt="${p.nome}"/>
+            <div>
+              <div style="font-weight:700">${p.nome}</div>
+              <div class="small">${p.preco} · <span class="score">compatibilidade ${p._score}</span></div>
+              <div style="margin-top:8px">${fam}</div>
+              <div style="margin-top:6px">${oc}</div>
+            </div>
+          </a>
+        `);
+      });
+    }
+
+    function slugToLabel(s){
+      const map = {citrico:'Cítrico', floral:'Floral', amadeirado:'Amadeirado', oriental:'Oriental', oud:'Oud', adocicado:'Adocicado',
+                   trabalho:'Trabalho', noite:'Noite', casual:'Casual', romantico:'Romântico', verao:'Verão', inverno:'Inverno',
+                   suave:'Suave', moderada:'Moderada', forte:'Forte', masculino:'Masculino', feminino:'Feminino', unissex:'Unissex',
+                   economico:'Econômico', medio:'Médio', premium:'Premium'};
+      return map[s] || s;
+    }
+
+    document.getElementById('btnRecomendar').addEventListener('click', recomendar);
+    document.getElementById('btnReset').addEventListener('click', () => {
+      document.getElementById('quiz').reset();
+      document.getElementById('resultados').innerHTML = '';
+    });
+  </script>
+</body>
+</html>
